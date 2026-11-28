@@ -1,5 +1,5 @@
 /* =========================================================================
-   1. استيراد وربط قاعدة البيانات السحابية (Firebase & Cloud Firestore)
+1. استيراد وربط قاعدة البيانات السحابية (Firebase & Cloud Firestore)
    ========================================================================= */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { 
@@ -21,7 +21,7 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
 /* =========================================================================
-   2. الإعدادات وكلمات المرور (Configuration & Credentials)
+2. الإعدادات وكلمات المرور (Configuration & Credentials)
    ========================================================================= */
 const CREDENTIALS = {
     admin: "admin123",   // رمز دخول جهاد (المعلمة)
@@ -49,12 +49,13 @@ const DEFAULT_QUOTES = [
 ];
 
 /* =========================================================================
-   3. متغيرات البيانات والمزامنة اللحظية (Real-time State)
+3. متغيرات البيانات والمزامنة اللحظية (Real-time State)
    ========================================================================= */
 let lessonsData = [];
 let customMotivation = "";
 let currentSubjectId = null;
 let currentRole = null;
+let editingLessonId = null; // لتتبع الدرس الجاري تعديله حالياً
 
 // الاستماع اللحظي لتغييرات الدروس في قاعدة البيانات (Real-time Listener)
 onSnapshot(collection(db, "lessons"), (snapshot) => {
@@ -86,7 +87,7 @@ onSnapshot(doc(db, "settings", "motivation"), (docSnap) => {
 });
 
 /* =========================================================================
-   4. أدوات معالجة الروابط والصور الذكية (Smart URL & Thumbnail Helpers)
+4. أدوات معالجة الروابط والصور الذكية (Smart URL & Thumbnail Helpers)
    ========================================================================= */
 // تحويل رابط Google Drive إلى رابط تحميل مباشر
 function convertDriveToDirectDownload(url) {
@@ -120,7 +121,7 @@ function normalizeImageUrl(url) {
 }
 
 /* =========================================================================
-   5. عناصر واجهة المستخدم وتسجيل الدخول (DOM & Authentication)
+5. عناصر واجهة المستخدم وتسجيل الدخول (DOM & Authentication)
    ========================================================================= */
 const loginScreen = document.getElementById("login-screen");
 const mainHeader = document.getElementById("main-header");
@@ -160,6 +161,7 @@ loginForm.addEventListener("submit", (e) => {
 logoutBtn.addEventListener("click", () => {
     currentRole = null;
     currentSubjectId = null;
+    resetFormMode();
     mainHeader.classList.add("hidden");
     adminDashboard.classList.add("hidden");
     studentDashboard.classList.add("hidden");
@@ -167,7 +169,7 @@ logoutBtn.addEventListener("click", () => {
 });
 
 /* =========================================================================
-   6. وظائف لوحة تحكم جهاد (Admin Functions)
+6. وظائف لوحة تحكم جهاد (Admin Functions)
    ========================================================================= */
 function renderAdminDashboard() {
     const total = lessonsData.length;
@@ -195,20 +197,80 @@ function renderAdminDashboard() {
                 <span>${subjectObj ? subjectObj.emoji + " " + subjectObj.name : ""} ${lesson.completed ? "✅ (مكتمل)" : ""}</span>
                 <h4>${lesson.title}</h4>
             </div>
-            <button class="btn-delete" onclick="deleteLesson('${lesson.id}')" title="حذف الدرس">
-                <i class="fa-solid fa-trash"></i>
-            </button>
+            <div style="display: flex; gap: 6px; flex-shrink: 0;">
+                <button class="btn-delete" style="background: var(--primary-light); color: var(--primary-color);" onclick="startEditLesson('${lesson.id}')" title="تعديل الدرس">
+                    <i class="fa-solid fa-pen"></i>
+                </button>
+                <button class="btn-delete" onclick="deleteLesson('${lesson.id}')" title="حذف الدرس">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            </div>
         `;
         listContainer.appendChild(item);
     });
 }
 
-// إضافة درس أو كتاب جديد إلى قاعدة البيانات السحابية
+// تعبئة النموذج ببيانات الدرس لتعديله
+window.startEditLesson = function(id) {
+    const lesson = lessonsData.find(l => l.id === id);
+    if (!lesson) return;
+
+    editingLessonId = id;
+    document.getElementById("subject-select").value = lesson.subject;
+    document.getElementById("lesson-title").value = lesson.title || "";
+    document.getElementById("video-url").value = lesson.videoUrl || "";
+    document.getElementById("drive-url").value = lesson.driveUrl || "";
+    
+    const coverInput = document.getElementById("cover-url");
+    if (coverInput) coverInput.value = lesson.coverUrl || "";
+
+    const formSection = document.querySelector(".form-section");
+    const formTitle = formSection.querySelector(".card-header h3");
+    const submitBtn = document.querySelector("#add-lesson-form button[type='submit']");
+
+    formTitle.innerHTML = `<i class="fa-solid fa-pen-to-square"></i> تعديل بيانات الدرس أو الكتاب`;
+    submitBtn.innerHTML = `<i class="fa-solid fa-check"></i> حفظ التعديلات`;
+    submitBtn.style.backgroundColor = "var(--success-color)";
+
+    // إضافة زر إلغاء التعديل إن لم يكن موجوداً
+    if (!document.getElementById("cancel-edit-btn")) {
+        const cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.id = "cancel-edit-btn";
+        cancelBtn.className = "btn btn-outline btn-full";
+        cancelBtn.style.marginTop = "10px";
+        cancelBtn.innerHTML = `<i class="fa-solid fa-xmark"></i> إلغاء التعديل`;
+        cancelBtn.onclick = resetFormMode;
+        submitBtn.insertAdjacentElement("afterend", cancelBtn);
+    }
+
+    formSection.scrollIntoView({ behavior: "smooth" });
+};
+
+// إعادة النموذج لوضع الإضافة العادي
+function resetFormMode() {
+    editingLessonId = null;
+    const form = document.getElementById("add-lesson-form");
+    if (form) form.reset();
+
+    const formTitle = document.querySelector(".form-section .card-header h3");
+    const submitBtn = document.querySelector("#add-lesson-form button[type='submit']");
+    const cancelBtn = document.getElementById("cancel-edit-btn");
+
+    if (formTitle) formTitle.innerHTML = `<i class="fa-solid fa-folder-plus"></i> إضافة درس أو ملخص جديد`;
+    if (submitBtn) {
+        submitBtn.innerHTML = `<i class="fa-solid fa-plus"></i> نشر الدرس الآن`;
+        submitBtn.style.backgroundColor = "";
+    }
+    if (cancelBtn) cancelBtn.remove();
+}
+
+// إضافة أو تعديل درس/كتاب في قاعدة البيانات السحابية
 document.getElementById("add-lesson-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const submitBtn = e.target.querySelector("button[type='submit']");
     submitBtn.disabled = true;
-    submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري النشر...`;
+    submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري الحفظ...`;
 
     try {
         const subject = document.getElementById("subject-select").value;
@@ -219,27 +281,41 @@ document.getElementById("add-lesson-form").addEventListener("submit", async (e) 
         const rawCoverUrl = coverInput ? coverInput.value.trim() : "";
 
         const directDriveUrl = convertDriveToDirectDownload(rawDriveUrl);
-        // الأولوية لصورة الغلاف اليدوية، وإن لم توجد تُسحب صورة اليوتيوب تلقائياً
         const finalCoverUrl = normalizeImageUrl(rawCoverUrl) || getYouTubeThumbnail(videoUrl);
 
-        await addDoc(collection(db, "lessons"), {
-            subject: subject,
-            title: title,
-            videoUrl: videoUrl,
-            driveUrl: directDriveUrl,
-            coverUrl: finalCoverUrl,
-            completed: false,
-            createdAt: Date.now()
-        });
-
-        e.target.reset();
-        alert("تم نشر المحتوى على السحابة بنجاح وسيظهر لميرفت فوراً! 🪻");
+        if (editingLessonId) {
+            // حفظ التعديلات على المستند الحالي
+            await updateDoc(doc(db, "lessons", editingLessonId), {
+                subject: subject,
+                title: title,
+                videoUrl: videoUrl,
+                driveUrl: directDriveUrl,
+                coverUrl: finalCoverUrl
+            });
+            resetFormMode();
+            alert("تم حفظ التعديلات بنجاح! ✨");
+        } else {
+            // إضافة مستند جديد
+            await addDoc(collection(db, "lessons"), {
+                subject: subject,
+                title: title,
+                videoUrl: videoUrl,
+                driveUrl: directDriveUrl,
+                coverUrl: finalCoverUrl,
+                completed: false,
+                createdAt: Date.now()
+            });
+            e.target.reset();
+            alert("تم نشر المحتوى على السحابة بنجاح وسيظهر لميرفت فوراً! 🪻");
+        }
     } catch (error) {
-        console.error("Error adding lesson:", error);
-        alert("حدث خطأ أثناء الإضافة، تأكدي من الاتصال بالإنترنت.");
+        console.error("Error saving lesson:", error);
+        alert("حدث خطأ أثناء الحفظ، تأكدي من الاتصال بالإنترنت.");
     } finally {
         submitBtn.disabled = false;
-        submitBtn.innerHTML = `<i class="fa-solid fa-plus"></i> نشر الدرس الآن`;
+        if (!editingLessonId) {
+            submitBtn.innerHTML = `<i class="fa-solid fa-plus"></i> نشر الدرس الآن`;
+        }
     }
 });
 
@@ -247,6 +323,7 @@ document.getElementById("add-lesson-form").addEventListener("submit", async (e) 
 window.deleteLesson = async function(id) {
     if (confirm("هل أنتِ متأكدة من حذف هذا الدرس نهائياً؟")) {
         try {
+            if (editingLessonId === id) resetFormMode();
             await deleteDoc(doc(db, "lessons", id));
         } catch (error) {
             console.error("Error deleting lesson:", error);
@@ -275,7 +352,7 @@ document.getElementById("motivation-form").addEventListener("submit", async (e) 
 });
 
 /* =========================================================================
-   7. وظائف واجهة الطالبة ميرفت (Student Dashboard Functions)
+7. وظائف واجهة الطالبة ميرفت (Student Dashboard Functions)
    ========================================================================= */
 function renderStudentDashboard() {
     updateMotivationBanner();
