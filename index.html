@@ -144,18 +144,18 @@
                         <label for="drive-url">رابط الملخص أو الكتاب (Google Drive - اختياري):</label>
                         <input type="url" id="drive-url" placeholder="رابط المشاركة من Google Drive...">
                         <small class="hint">سيتم تحويل الرابط تلقائياً ليدعم التحميل المباشر لميرفت.</small>
-                  
                   </div>
-                  <div class="input-group">
-                        <label for="cover-file">صورة الغلاف من جهازكِ (اختياري):</label>
-                        <input type="file" id="cover-file" accept="image/*">
+                 <div class="input-group">
+                        <label for="cover-url">صورة الغلاف (اختياري):</label>
+                        <div class="cover-input-row">
+                            <input type="url" id="cover-url" placeholder="رابط من Google Drive أو اختاري صورة من جهازك...">
+                            <label for="cover-file" class="btn-upload-icon" title="رفع صورة من الجهاز">
+                                <i class="fa-solid fa-image"></i>
+                            </label>
+                            <input type="file" id="cover-file" accept="image/*" class="hidden">
+                        </div>
                         <img id="cover-preview" class="lesson-cover hidden" alt="معاينة الغلاف" style="margin-top: 10px;">
-                    </div>
-
-                    <div class="input-group">
-                        <label for="cover-url">رابط صورة الغلاف (اختياري):</label>
-                        <input type="url" id="cover-url" placeholder="رابط صورة الغلاف من Google Drive أو الإنترنت...">
-                        <small class="hint">لو تركتيه فارغاً، سيتم جلب صورة اليوتيوب تلقائياً أو عرض غلاف أنيق للمادة.</small>
+                        <small class="hint">الصقي رابط الصورة أو اضغطي على أيقونة الصورة لاختيارها من جهازكِ.</small>
                     </div>
 
                     <button type="submit" class="btn btn-primary btn-full">
