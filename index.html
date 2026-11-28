@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <!-- مهم جداً لجعل الموقع متجاوب وسلس على الموبايل والتابلت والكمبيوتر -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رحلة التفوق – مع جهاد خليفة</title>
+    
+    <!-- استدعاء خط Cairo من Google Fonts بأوزان مريحة للعين -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- استدعاء مكتبة أيقونات FontAwesome لإضافة لمسة بصرية احترافية -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- ربط ملف التنسيق الخاص بنا -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- =====================================================================
+         1. شاشة تسجيل الدخول (Login Screen)
+         تظهر في البداية لتحديد هل المستخدم هو جهاد (المعلمة) أم ميرفت (الطالبة)
+         ===================================================================== -->
+    <section id="login-screen" class="screen active">
+        <div class="login-card">
+            <div class="logo-area">
+                <span class="logo-icon">🪻</span>
+                <h1>رحلة التفوق</h1>
+                <p>منصة المتابعة التعليمية الخاصة – مع جهاد خليفة</p>
+            </div>
+
+            <form id="login-form">
+                <div class="input-group">
+                    <label for="user-role">اختاري الحساب للدخول:</label>
+                    <select id="user-role" required>
+                        <option value="student">حساب الطالبة (ميرفت 🎓)</option>
+                        <option value="admin">حساب المعلمة (جهاد 👩‍💻)</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="access-code">كلمة المرور (رمز الدخول):</label>
+                    <input type="password" id="access-code" placeholder="اكتبي رمز الدخول..." required>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">
+                    <span>تسجيل الدخول</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <p id="login-error" class="error-msg"></p>
+            </form>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         2. الشريط العلوي المشترك (Top Navigation Bar)
+         يظهر بعد تسجيل الدخول في كلا الحسابين
+         ===================================================================== -->
+    <header id="main-header" class="hidden">
+        <div class="container header-content">
+            <div class="brand">
+                <span>🪻</span>
+                <h2>رحلة التفوق</h2>
+            </div>
+            <div class="user-info">
+                <span id="welcome-user-badge" class="badge">أهلاً بكِ</span>
+                <button id="logout-btn" class="btn btn-outline btn-sm" title="تسجيل الخروج">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>خروج</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         3. لوحة تحكم جهاد (Admin / Teacher Dashboard)
+         خاصة بإضافة المواد، الدروس، الروابط، والرسائل التشجيعية
+         ===================================================================== -->
+    <main id="admin-dashboard" class="container screen hidden">
+        
+        <!-- قسم الإحصائيات السريعة لمتابعة ميرفت -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <i class="fa-solid fa-book-open stat-icon"></i>
+                <div>
+                    <h3 id="admin-total-lessons">0</h3>
+                    <p>إجمالي الدروس المضافة</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fa-solid fa-check-circle stat-icon success"></i>
+                <div>
+                    <h3 id="admin-completed-lessons">0</h3>
+                    <p>دروس أتمتها ميرفت</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fa-solid fa-chart-pie stat-icon accent"></i>
+                <div>
+                    <h3 id="admin-progress-percent">0%</h3>
+                    <p>نسبة الإنجاز الكلية</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="admin-layout">
+            <!-- العمود الأول: إضافة محتوى تعليمي جديد -->
+            <section class="card form-section">
+                <div class="card-header">
+                    <h3><i class="fa-solid fa-folder-plus"></i> إضافة درس أو ملخص جديد</h3>
+                </div>
+                <form id="add-lesson-form">
+                    <div class="input-group">
+                        <label for="subject-select">المادة الدراسية:</label>
+                        <select id="subject-select" required>
+                            <option value="physics">الفيزياء ⚡</option>
+                            <option value="chemistry">الكيمياء 🧪</option>
+                            <option value="biology">الأحياء 🧬</option>
+                            <option value="arabic">اللغة العربية 📖</option>
+                            <option value="english">اللغة الإنجليزية 🌍</option>
+                            <option value="second_lang">اللغة الثانية 🗣️</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="lesson-title">عنوان الدرس أو الملف:</label>
+                        <input type="text" id="lesson-title" placeholder="مثال: الفصل الأول - التيار الكهربي" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="video-url">رابط فيديو الشرح (اختياري):</label>
+                        <input type="url" id="video-url" placeholder="رابط YouTube...">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="drive-url">رابط الملخص أو الكتاب (Google Drive - اختياري):</label>
+                        <input type="url" id="drive-url" placeholder="رابط المشاركة من Google Drive...">
+                        <small class="hint">سيتم تحويل الرابط تلقائياً ليدعم التحميل المباشر لميرفت.</small>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full">
+                        <i class="fa-solid fa-plus"></i> نشر الدرس الآن
+                    </button>
+                </form>
+            </section>
+
+            <!-- العمود الثاني: إرسال رسالة تشجيعية + إدارة الدروس المضافة -->
+            <div class="admin-side-column">
+                <!-- صندوق الرسالة التشجيعية -->
+                <section class="card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-heart"></i> رسالة تشجيعية لميرفت</h3>
+                    </div>
+                    <form id="motivation-form">
+                        <div class="input-group">
+                            <textarea id="custom-motivation-input" rows="3" placeholder="اكتبي رسالة تحفيزية تظهر لميرفت في أعلى صفحتها..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-secondary btn-full">
+                            <i class="fa-solid fa-paper-plane"></i> تحديث الرسالة التشجيعية
+                        </button>
+                    </form>
+                </section>
+
+                <!-- قائمة أحدث الدروس المضافة (للتعديل أو الحذف) -->
+                <section class="card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-list-check"></i> إدارة الدروس الحالية</h3>
+                    </div>
+                    <div id="admin-lessons-list" class="lessons-manage-list">
+                        <!-- سيتم تعبئة الدروس هنا تلقائياً عبر الجافاسكريبت -->
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- =====================================================================
+         4. واجهة الطالبة ميرفت (Student Dashboard)
+         تحتوي على الرسائل التشجيعية، كروت المواد، وعرض الدروس للتحميل والمشاهدة
+         ===================================================================== -->
+    <main id="student-dashboard" class="container screen hidden">
+        
+        <!-- بانر الرسائل التشجيعية الذكي -->
+        <section class="motivation-banner">
+            <div class="motivation-icon">✨</div>
+            <div class="motivation-content">
+                <span class="motivation-tag" id="motivation-source">رسالة اليوم ليكِ يا بطلة 🪻</span>
+                <p id="motivation-text">كل خطوة صغيرة بتاخديها النهاردة بتقربك لحلمك.. استمري يا ميرفت!</p>
+            </div>
+            <button id="next-quote-btn" class="btn-icon" title="رسالة تشجيعية أخرى">
+                <i class="fa-solid fa-rotate"></i>
+            </button>
+        </section>
+
+        <!-- شريط الإنجاز العام للطالبة -->
+        <section class="overall-progress-card">
+            <div class="progress-header">
+                <h3>مستوى إنجازك العام</h3>
+                <span id="student-overall-percent" class="percent-badge">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div id="student-overall-bar" class="progress-bar-fill" style="width: 0%;"></div>
+            </div>
+        </section>
+
+        <!-- قسم اختيار المادة الدراسية (كروت المواد الستة) -->
+        <section id="subjects-view">
+            <h3 class="section-title">المواد الدراسية</h3>
+            <div class="subjects-grid" id="subjects-grid">
+                <!-- سيتم توليد كروت المواد الستة تلقائياً هنا -->
+            </div>
+        </section>
+
+        <!-- قسم عرض دروس المادة المختارة (يظهر عند الضغط على أي مادة) -->
+        <section id="subject-details-view" class="hidden">
+            <div class="details-header">
+                <button id="back-to-subjects-btn" class="btn btn-outline">
+                    <i class="fa-solid fa-arrow-right"></i> العودة لكل المواد
+                </button>
+                <h2 id="current-subject-title">اسم المادة</h2>
+            </div>
+
+            <div id="student-lessons-container" class="lessons-cards-grid">
+                <!-- سيتم عرض دروس وملخصات المادة المختارة هنا -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ربط ملف الجافاسكريبت في نهاية الصفحة لضمان تحميل العناصر أولاً -->
+<script type="module" src="app.js"></script>
+</html>

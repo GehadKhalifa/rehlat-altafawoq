@@ -1,0 +1,664 @@
+/* =========================================================================
+   1. المتغيرات والألوان الأساسية (CSS Variables & Theme Palette)
+   نظام ألوان هادئ وأنيق: موف، بيج دافئ، وأبيض نقي لراحة العين أثناء المذاكرة
+   ========================================================================= */
+:root {
+    --primary-color: #6b4c9a;       /* موف أساسي أنيق */
+    --primary-hover: #563b7e;       /* موف أغمق عند التمرير */
+    --primary-light: #f3effa;       /* موف فاتح جداً للخلفيات والتمييز */
+    --secondary-color: #d4a373;     /* بيج ذهبي دافئ */
+    --bg-main: #faf8f5;             /* خلفية الصفحة الرئيسية (بيج فاتح مريح للعين) */
+    --bg-card: #ffffff;             /* خلفية الكروت (أبيض نقي) */
+    --text-main: #2d2a32;           /* لون النصوص الأساسي (رمادي داكن مريح) */
+    --text-muted: #6e6a75;          /* لون النصوص الفرعية */
+    --border-color: #e6e0ec;        /* لون الحدود الفاصلة */
+    --success-color: #2e8b57;       /* أخضر هادئ للإنجاز */
+    --danger-color: #d9534f;        /* أحمر هادئ للحذف والأخطاء */
+    --shadow-sm: 0 2px 8px rgba(107, 76, 154, 0.06);
+    --shadow-md: 0 8px 24px rgba(107, 76, 154, 0.10);
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --transition: all 0.3s ease;
+}
+
+/* =========================================================================
+   2. الإعدادات العامة (Global Reset & Base Styles)
+   ========================================================================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Cairo', sans-serif;
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* كلاسات التحكم في إظهار وإخفاء الصفحات */
+.hidden {
+    display: none !important;
+}
+
+/* =========================================================================
+   3. الأزرار وحقول الإدخال (Buttons & Form Inputs)
+   مصممة لتكون كبيرة وواضحة وسهلة اللمس على شاشات الموبايل
+   ========================================================================= */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    text-decoration: none;
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    color: #ffffff;
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.btn-secondary {
+    background-color: var(--secondary-color);
+    color: #ffffff;
+}
+
+.btn-secondary:hover {
+    filter: brightness(0.95);
+    transform: translateY(-2px);
+}
+
+.btn-outline {
+    background-color: transparent;
+    border: 1.5px solid var(--primary-color);
+    color: var(--primary-color);
+}
+
+.btn-outline:hover {
+    background-color: var(--primary-light);
+}
+
+.btn-sm {
+    padding: 6px 14px;
+    font-size: 0.9rem;
+}
+
+.btn-full {
+    width: 100%;
+}
+
+.input-group {
+    margin-bottom: 16px;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: var(--text-main);
+    font-size: 0.95rem;
+}
+
+.input-group input,
+.input-group select,
+.input-group textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-size: 1rem;
+    background-color: #fcfbfd;
+    color: var(--text-main);
+    transition: var(--transition);
+}
+
+.input-group input:focus,
+.input-group select:focus,
+.input-group textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    background-color: #ffffff;
+    box-shadow: 0 0 0 3px rgba(107, 76, 154, 0.12);
+}
+
+.hint {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+/* =========================================================================
+   4. شاشة تسجيل الدخول (Login Screen)
+   ========================================================================= */
+#login-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: linear-gradient(135deg, var(--primary-light) 0%, var(--bg-main) 100%);
+}
+
+.login-card {
+    background: var(--bg-card);
+    width: 100%;
+    max-width: 430px;
+    padding: 36px 28px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-color);
+}
+
+.logo-area {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.logo-icon {
+    font-size: 3rem;
+    display: inline-block;
+    margin-bottom: 8px;
+}
+
+.logo-area h1 {
+    color: var(--primary-color);
+    font-size: 1.8rem;
+    font-weight: 700;
+}
+
+.logo-area p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+.error-msg {
+    color: var(--danger-color);
+    font-size: 0.9rem;
+    text-align: center;
+    margin-top: 12px;
+    font-weight: 600;
+}
+
+/* =========================================================================
+   5. الشريط العلوي (Top Header)
+   ========================================================================= */
+#main-header {
+    background-color: var(--bg-card);
+    border-bottom: 1px solid var(--border-color);
+    padding: 14px 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow-sm);
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.brand span {
+    font-size: 1.6rem;
+}
+
+.brand h2 {
+    color: var(--primary-color);
+    font-size: 1.35rem;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.badge {
+    background-color: var(--primary-light);
+    color: var(--primary-color);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+/* =========================================================================
+   6. الكروت ولوحة تحكم المعلمة (Cards & Admin Dashboard)
+   ========================================================================= */
+main.container {
+    padding-top: 28px;
+    padding-bottom: 50px;
+}
+
+.card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-color);
+    margin-bottom: 24px;
+}
+
+.card-header {
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.card-header h3 {
+    color: var(--primary-color);
+    font-size: 1.15rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* شبكة الإحصائيات */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.stat-card {
+    background: var(--bg-card);
+    padding: 20px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.stat-icon {
+    font-size: 2rem;
+    color: var(--primary-color);
+    background: var(--primary-light);
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.stat-icon.success {
+    color: var(--success-color);
+    background: #eaf6ef;
+}
+
+.stat-icon.accent {
+    color: var(--secondary-color);
+    background: #fbf4ed;
+}
+
+.stat-card h3 {
+    font-size: 1.5rem;
+    line-height: 1.2;
+}
+
+.stat-card p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+/* تقسيم أعمدة لوحة التحكم */
+.admin-layout {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 24px;
+}
+
+/* قائمة إدارة الدروس عند جهاد */
+.lessons-manage-list {
+    max-height: 360px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.manage-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    background: var(--bg-main);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+}
+
+.manage-item-info h4 {
+    font-size: 0.98rem;
+    color: var(--text-main);
+}
+
+.manage-item-info span {
+    font-size: 0.82rem;
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+.btn-delete {
+    background: #fdecea;
+    color: var(--danger-color);
+    border: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-delete:hover {
+    background: var(--danger-color);
+    color: #fff;
+}
+
+/* =========================================================================
+   7. واجهة الطالبة ميرفت (Student Dashboard & Motivation Banner)
+   ========================================================================= */
+.motivation-banner {
+    background: linear-gradient(135deg, var(--primary-color) 0%, #8665b8 100%);
+    color: #ffffff;
+    padding: 22px 24px;
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-md);
+}
+
+.motivation-icon {
+    font-size: 2.2rem;
+    background: rgba(255, 255, 255, 0.18);
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.motivation-content {
+    flex-grow: 1;
+}
+
+.motivation-tag {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.82rem;
+    margin-bottom: 6px;
+}
+
+.motivation-content p {
+    font-size: 1.08rem;
+    font-weight: 600;
+}
+
+.btn-icon {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: #ffffff;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: var(--transition);
+    flex-shrink: 0;
+}
+
+.btn-icon:hover {
+    background: rgba(255, 255, 255, 0.35);
+    transform: rotate(90deg);
+}
+
+/* شريط الإنجاز العام */
+.overall-progress-card {
+    background: var(--bg-card);
+    padding: 20px 24px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+    margin-bottom: 28px;
+    box-shadow: var(--shadow-sm);
+}
+
+.progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.percent-badge {
+    background: var(--primary-light);
+    color: var(--primary-color);
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+}
+
+.progress-bar-bg {
+    width: 100%;
+    height: 12px;
+    background-color: var(--primary-light);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+    border-radius: 10px;
+    transition: width 0.5s ease;
+}
+
+/* كروت المواد الدراسية */
+.section-title {
+    font-size: 1.3rem;
+    margin-bottom: 18px;
+    color: var(--text-main);
+}
+
+.subjects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+.subject-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    border: 1.5px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+.subject-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--primary-color);
+    box-shadow: var(--shadow-md);
+}
+
+.subject-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.subject-emoji {
+    font-size: 2.2rem;
+    background: var(--primary-light);
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.subject-count {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    background: var(--bg-main);
+    padding: 4px 10px;
+    border-radius: 12px;
+}
+
+.subject-card h4 {
+    font-size: 1.2rem;
+    margin-bottom: 12px;
+    color: var(--text-main);
+}
+
+/* صفحة تفاصيل دروس المادة */
+.details-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.lessons-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.lesson-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    border: 1.5px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    transition: var(--transition);
+}
+
+.lesson-card.completed {
+    border-color: var(--success-color);
+    background-color: #fbfefc;
+}
+
+.lesson-card h4 {
+    font-size: 1.12rem;
+    color: var(--text-main);
+}
+
+.lesson-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.links-row {
+    display: flex;
+    gap: 10px;
+}
+
+.links-row .btn {
+    flex: 1;
+    padding: 10px 12px;
+    font-size: 0.92rem;
+}
+
+.btn-download {
+    background-color: var(--primary-light);
+    color: var(--primary-color);
+}
+
+.btn-download:hover {
+    background-color: var(--primary-color);
+    color: #fff;
+}
+
+.btn-complete {
+    background-color: #f0f0f0;
+    color: var(--text-main);
+}
+
+.btn-complete.done {
+    background-color: var(--success-color);
+    color: #ffffff;
+}
+
+/* =========================================================================
+   8. التجاوب مع شاشات الموبايل والتابلت (Responsive Media Queries)
+   ========================================================================= */
+@media (max-width: 850px) {
+    .admin-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 550px) {
+    .header-content {
+        padding: 0 10px;
+    }
+
+    .brand h2 {
+        font-size: 1.15rem;
+    }
+
+    .badge {
+        display: none; /* توفير مساحة على الشاشات الصغيرة جداً */
+    }
+
+    .motivation-banner {
+        flex-direction: column;
+        text-align: center;
+        padding: 20px 16px;
+    }
+
+    .links-row {
+        flex-direction: column;
+    }
+
+    .login-card {
+        padding: 28px 20px;
+    }
+}
