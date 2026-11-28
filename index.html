@@ -241,7 +241,24 @@
 
     </main>
 
-    <!-- ربط ملف الجافاسكريبت في نهاية الصفحة لضمان تحميل العناصر أولاً -->
+    <!-- نافذة قراءة الكتاب أو الملخص داخل الموقع مباشرة -->
+    <div id="pdf-reader-modal" class="pdf-modal hidden">
+        <div class="pdf-modal-box">
+            <div class="pdf-modal-header">
+                <h3 id="pdf-modal-title">عرض الكتاب</h3>
+                <div class="pdf-modal-actions">
+                    <a id="pdf-modal-download" href="#" target="_blank" class="btn btn-primary btn-sm">
+                        <i class="fa-solid fa-file-arrow-down"></i> تحميل الكتاب
+                    </a>
+                    <button id="close-pdf-modal" class="btn btn-outline btn-sm" title="إغلاق">
+                        <i class="fa-solid fa-xmark"></i> إغلاق
+                    </button>
+                </div>
+            </div>
+            <iframe id="pdf-modal-iframe" class="pdf-modal-frame" allow="autoplay"></iframe>
+        </div>
+    </div>
+
     <script type="module" src="app.js"></script>
 </body>
 </html>

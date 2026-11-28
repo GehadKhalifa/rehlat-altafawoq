@@ -6,7 +6,6 @@ import {
     getFirestore, collection, addDoc, deleteDoc, doc, updateDoc, onSnapshot, setDoc 
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// إعدادات الربط الخاصة بمشروعك (rehlat-altafawoq)
 const firebaseConfig = {
     apiKey: "AIzaSyB5sIJShSEpqQjiTFqPj4EJ8Z7Ivy9N16I",
     authDomain: "rehlat-altafawoq.firebaseapp.com",
@@ -16,19 +15,17 @@ const firebaseConfig = {
     appId: "1:37230018728:web:8dbd73cd9d753d15a8029d"
 };
 
-// تهيئة التطبيق وقاعدة البيانات
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
 /* =========================================================================
-2. الإعدادات وكلمات المرور (Configuration & Credentials)
+2. الإعدادات وكلمات المرور
    ========================================================================= */
 const CREDENTIALS = {
-    admin: "admin123",   // رمز دخول جهاد (المعلمة)
-    student: "2026"      // رمز دخول ميرفت (الطالبة)
+    admin: "admin123",
+    student: "2026"
 };
 
-// تعريف المواد الدراسية الستة
 const SUBJECTS = [
     { id: "physics", name: "الفيزياء", emoji: "⚡" },
     { id: "chemistry", name: "الكيمياء", emoji: "🧪" },
@@ -38,7 +35,6 @@ const SUBJECTS = [
     { id: "second_lang", name: "اللغة الثانية", emoji: "🗣️" }
 ];
 
-// قائمة رسائل تشجيعية تلقائية
 const DEFAULT_QUOTES = [
     "كل خطوة صغيرة بتاخديها النهاردة بتقربك لحلمك.. استمري يا ميرفت! 🪻",
     "تعب المذاكرة مؤقت، لكن فرحة النجاح والمجموع الكبير بتعيش العمر كله ✨",
@@ -49,15 +45,15 @@ const DEFAULT_QUOTES = [
 ];
 
 /* =========================================================================
-3. متغيرات البيانات والمزامنة اللحظية (Real-time State)
+3. متغيرات البيانات والمزامنة اللحظية
    ========================================================================= */
 let lessonsData = [];
 let customMotivation = "";
 let currentSubjectId = null;
 let currentRole = null;
-let editingLessonId = null; // لتتبع الدرس الجاري تعديله حالياً
+let editingLessonId = null;
+let uploadedCoverDataUrl = "";
 
-// الاستماع اللحظي لتغييرات الدروس في قاعدة البيانات (Real-time Listener)
 onSnapshot(collection(db, "lessons"), (snapshot) => {
     lessonsData = snapshot.docs.map(docSnap => ({
         id: docSnap.id,
@@ -76,7 +72,6 @@ onSnapshot(collection(db, "lessons"), (snapshot) => {
     }
 });
 
-// الاستماع اللحظي للرسالة التشجيعية الخاصة من جهاد
 onSnapshot(doc(db, "settings", "motivation"), (docSnap) => {
     if (docSnap.exists()) {
         customMotivation = docSnap.data().text || "";
@@ -87,41 +82,134 @@ onSnapshot(doc(db, "settings", "motivation"), (docSnap) => {
 });
 
 /* =========================================================================
-4. أدوات معالجة الروابط والصور الذكية (Smart URL & Thumbnail Helpers)
+4. أدوات معالجة الروابط (معاينة + تحميل مباشر) وضغط الصور
    ========================================================================= */
-// تحويل رابط Google Drive إلى رابط تحميل مباشر
-function convertDriveToDirectDownload(url) {
+function extractDriveFileId(url) {
     if (!url) return "";
-    const fileIdMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
-    if (fileIdMatch && fileIdMatch[1]) {
-        return `https://drive.google.com/uc?export=download&id=${fileIdMatch[1]}`;
-    }
-    return url;
+    const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+    return match ? match[1] : "";
 }
 
-// استخراج صورة الفيديو المصغرة تلقائياً من أي رابط يوتيوب
+function convertDriveToDirectDownload(url) {
+    const id = extractDriveFileId(url);
+    return id ? `https://drive.google.com/uc?export=download&id=${id}` : (url || "");
+}
+
+function convertDriveToPreview(url) {
+    const id = extractDriveFileId(url);
+    return id ? `https://drive.google.com/file/d/${id}/preview` : (url || "");
+}
+
 function getYouTubeThumbnail(url) {
     if (!url) return "";
     const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
     const match = url.match(regExp);
-    if (match && match[1]) {
-        return `https://img.youtube.com/vi/${match[1]}/hqdefault.jpg`;
-    }
-    return "";
+    return (match && match[1]) ? `https://img.youtube.com/vi/${match[1]}/hqdefault.jpg` : "";
 }
 
-// تحويل رابط صورة مرفوعة على Google Drive إلى رابط صورة مباشر للعرض
 function normalizeImageUrl(url) {
-    if (!url) return "";
-    const driveMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
-    if (driveMatch && driveMatch[1]) {
-        return `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
-    }
-    return url;
+    const id = extractDriveFileId(url);
+    return id ? `https://lh3.googleusercontent.com/d/${id}` : (url || "");
+}
+
+function compressLocalImage(file, maxWidth = 650, quality = 0.78) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            const img = new Image();
+            img.onload = () => {
+                const canvas = document.createElement("canvas");
+                let width = img.width;
+                let height = img.height;
+
+                if (width > maxWidth) {
+                    height = Math.round((height * maxWidth) / width);
+                    width = maxWidth;
+                }
+
+                canvas.width = width;
+                canvas.height = height;
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0, width, height);
+                resolve(canvas.toDataURL("image/jpeg", quality));
+            };
+            img.onerror = reject;
+            img.src = event.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+}
+
+const coverFileInput = document.getElementById("cover-file");
+const coverPreviewImg = document.getElementById("cover-preview");
+
+if (coverFileInput) {
+    coverFileInput.addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) {
+            uploadedCoverDataUrl = "";
+            if (coverPreviewImg) coverPreviewImg.classList.add("hidden");
+            return;
+        }
+        try {
+            uploadedCoverDataUrl = await compressLocalImage(file);
+            if (coverPreviewImg) {
+                coverPreviewImg.src = uploadedCoverDataUrl;
+                coverPreviewImg.classList.remove("hidden");
+            }
+        } catch (err) {
+            console.error("Image compression error:", err);
+            alert("تعذر قراءة الصورة، جربي اختيار صورة أخرى.");
+        }
+    });
 }
 
 /* =========================================================================
-5. عناصر واجهة المستخدم وتسجيل الدخول (DOM & Authentication)
+5. التحكم في عارض الكتب المدمج (PDF Reader Modal)
+   ========================================================================= */
+const pdfModal = document.getElementById("pdf-reader-modal");
+const pdfModalTitle = document.getElementById("pdf-modal-title");
+const pdfModalDownload = document.getElementById("pdf-modal-download");
+const pdfModalIframe = document.getElementById("pdf-modal-iframe");
+const closePdfModalBtn = document.getElementById("close-pdf-modal");
+
+window.openBookReader = function(lessonId) {
+    const lesson = lessonsData.find(l => l.id === lessonId);
+    if (!lesson || !lesson.driveUrl) return;
+
+    const previewUrl = convertDriveToPreview(lesson.driveUrl);
+    const downloadUrl = convertDriveToDirectDownload(lesson.driveUrl);
+
+    if (pdfModal && pdfModalIframe) {
+        pdfModalTitle.textContent = lesson.title;
+        pdfModalDownload.href = downloadUrl;
+        pdfModalIframe.src = previewUrl;
+        pdfModal.classList.remove("hidden");
+        document.body.style.overflow = "hidden";
+    } else {
+        window.open(previewUrl, "_blank");
+    }
+};
+
+function closeBookReader() {
+    if (!pdfModal) return;
+    pdfModal.classList.add("hidden");
+    if (pdfModalIframe) pdfModalIframe.src = "";
+    document.body.style.overflow = "";
+}
+
+if (closePdfModalBtn) {
+    closePdfModalBtn.addEventListener("click", closeBookReader);
+}
+if (pdfModal) {
+    pdfModal.addEventListener("click", (e) => {
+        if (e.target === pdfModal) closeBookReader();
+    });
+}
+
+/* =========================================================================
+6. تسجيل الدخول والخروج
    ========================================================================= */
 const loginScreen = document.getElementById("login-screen");
 const mainHeader = document.getElementById("main-header");
@@ -162,6 +250,7 @@ logoutBtn.addEventListener("click", () => {
     currentRole = null;
     currentSubjectId = null;
     resetFormMode();
+    closeBookReader();
     mainHeader.classList.add("hidden");
     adminDashboard.classList.add("hidden");
     studentDashboard.classList.add("hidden");
@@ -169,7 +258,7 @@ logoutBtn.addEventListener("click", () => {
 });
 
 /* =========================================================================
-6. وظائف لوحة تحكم جهاد (Admin Functions)
+7. وظائف لوحة تحكم جهاد (إضافة + تعديل + حذف)
    ========================================================================= */
 function renderAdminDashboard() {
     const total = lessonsData.length;
@@ -210,19 +299,40 @@ function renderAdminDashboard() {
     });
 }
 
-// تعبئة النموذج ببيانات الدرس لتعديله
 window.startEditLesson = function(id) {
     const lesson = lessonsData.find(l => l.id === id);
     if (!lesson) return;
 
     editingLessonId = id;
+    uploadedCoverDataUrl = "";
+    if (coverFileInput) coverFileInput.value = "";
+
     document.getElementById("subject-select").value = lesson.subject;
     document.getElementById("lesson-title").value = lesson.title || "";
     document.getElementById("video-url").value = lesson.videoUrl || "";
     document.getElementById("drive-url").value = lesson.driveUrl || "";
     
     const coverInput = document.getElementById("cover-url");
-    if (coverInput) coverInput.value = lesson.coverUrl || "";
+    if (coverInput) {
+        if (lesson.coverUrl && lesson.coverUrl.startsWith("data:image")) {
+            coverInput.value = "";
+            uploadedCoverDataUrl = lesson.coverUrl;
+            if (coverPreviewImg) {
+                coverPreviewImg.src = lesson.coverUrl;
+                coverPreviewImg.classList.remove("hidden");
+            }
+        } else {
+            coverInput.value = lesson.coverUrl || "";
+            if (coverPreviewImg) {
+                if (lesson.coverUrl) {
+                    coverPreviewImg.src = lesson.coverUrl;
+                    coverPreviewImg.classList.remove("hidden");
+                } else {
+                    coverPreviewImg.classList.add("hidden");
+                }
+            }
+        }
+    }
 
     const formSection = document.querySelector(".form-section");
     const formTitle = formSection.querySelector(".card-header h3");
@@ -232,7 +342,6 @@ window.startEditLesson = function(id) {
     submitBtn.innerHTML = `<i class="fa-solid fa-check"></i> حفظ التعديلات`;
     submitBtn.style.backgroundColor = "var(--success-color)";
 
-    // إضافة زر إلغاء التعديل إن لم يكن موجوداً
     if (!document.getElementById("cancel-edit-btn")) {
         const cancelBtn = document.createElement("button");
         cancelBtn.type = "button";
@@ -247,11 +356,12 @@ window.startEditLesson = function(id) {
     formSection.scrollIntoView({ behavior: "smooth" });
 };
 
-// إعادة النموذج لوضع الإضافة العادي
 function resetFormMode() {
     editingLessonId = null;
+    uploadedCoverDataUrl = "";
     const form = document.getElementById("add-lesson-form");
     if (form) form.reset();
+    if (coverPreviewImg) coverPreviewImg.classList.add("hidden");
 
     const formTitle = document.querySelector(".form-section .card-header h3");
     const submitBtn = document.querySelector("#add-lesson-form button[type='submit']");
@@ -265,7 +375,6 @@ function resetFormMode() {
     if (cancelBtn) cancelBtn.remove();
 }
 
-// إضافة أو تعديل درس/كتاب في قاعدة البيانات السحابية
 document.getElementById("add-lesson-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const submitBtn = e.target.querySelector("button[type='submit']");
@@ -281,10 +390,9 @@ document.getElementById("add-lesson-form").addEventListener("submit", async (e) 
         const rawCoverUrl = coverInput ? coverInput.value.trim() : "";
 
         const directDriveUrl = convertDriveToDirectDownload(rawDriveUrl);
-        const finalCoverUrl = normalizeImageUrl(rawCoverUrl) || getYouTubeThumbnail(videoUrl);
+        const finalCoverUrl = uploadedCoverDataUrl || normalizeImageUrl(rawCoverUrl) || getYouTubeThumbnail(videoUrl);
 
         if (editingLessonId) {
-            // حفظ التعديلات على المستند الحالي
             await updateDoc(doc(db, "lessons", editingLessonId), {
                 subject: subject,
                 title: title,
@@ -295,7 +403,6 @@ document.getElementById("add-lesson-form").addEventListener("submit", async (e) 
             resetFormMode();
             alert("تم حفظ التعديلات بنجاح! ✨");
         } else {
-            // إضافة مستند جديد
             await addDoc(collection(db, "lessons"), {
                 subject: subject,
                 title: title,
@@ -305,12 +412,12 @@ document.getElementById("add-lesson-form").addEventListener("submit", async (e) 
                 completed: false,
                 createdAt: Date.now()
             });
-            e.target.reset();
+            resetFormMode();
             alert("تم نشر المحتوى على السحابة بنجاح وسيظهر لميرفت فوراً! 🪻");
         }
     } catch (error) {
         console.error("Error saving lesson:", error);
-        alert("حدث خطأ أثناء الحفظ، تأكدي من الاتصال بالإنترنت.");
+        alert("حدث خطأ أثناء الحفظ، تأكدي من حجم الصورة أو الاتصال بالإنترنت.");
     } finally {
         submitBtn.disabled = false;
         if (!editingLessonId) {
@@ -319,7 +426,6 @@ document.getElementById("add-lesson-form").addEventListener("submit", async (e) 
     }
 });
 
-// حذف درس من قاعدة البيانات
 window.deleteLesson = async function(id) {
     if (confirm("هل أنتِ متأكدة من حذف هذا الدرس نهائياً؟")) {
         try {
@@ -332,7 +438,6 @@ window.deleteLesson = async function(id) {
     }
 };
 
-// تحديث الرسالة التشجيعية الخاصة لميرفت في قاعدة البيانات
 document.getElementById("motivation-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const msg = document.getElementById("custom-motivation-input").value.trim();
@@ -352,7 +457,7 @@ document.getElementById("motivation-form").addEventListener("submit", async (e) 
 });
 
 /* =========================================================================
-7. وظائف واجهة الطالبة ميرفت (Student Dashboard Functions)
+8. وظائف واجهة الطالبة ميرفت (قراءة الكتاب + تحميل مباشر)
    ========================================================================= */
 function renderStudentDashboard() {
     updateMotivationBanner();
@@ -452,10 +557,10 @@ function renderSubjectLessons() {
         const card = document.createElement("div");
         card.className = `lesson-card ${lesson.completed ? "completed" : ""}`;
 
-        // عرض صورة الغلاف إن وجدت (سواء مخصصة أو مسحوبة من يوتيوب)
         const coverSrc = lesson.coverUrl || getYouTubeThumbnail(lesson.videoUrl);
+        const clickAttr = lesson.driveUrl ? `onclick="openBookReader('${lesson.id}')" title="اضغطي لفتح وقراءة الكتاب"` : "";
         const coverHtml = coverSrc 
-            ? `<img src="${coverSrc}" alt="${lesson.title}" class="lesson-cover" onerror="this.style.display='none'">` 
+            ? `<img src="${coverSrc}" alt="${lesson.title}" class="lesson-cover ${lesson.driveUrl ? "clickable" : ""}" ${clickAttr} onerror="this.style.display='none'">` 
             : "";
 
         let linksHtml = `<div class="links-row">`;
@@ -467,9 +572,13 @@ function renderSubjectLessons() {
             `;
         }
         if (lesson.driveUrl) {
+            const downloadUrl = convertDriveToDirectDownload(lesson.driveUrl);
             linksHtml += `
-                <a href="${lesson.driveUrl}" target="_blank" class="btn btn-download">
-                    <i class="fa-solid fa-file-arrow-down"></i> تحميل الملخص
+                <button type="button" class="btn btn-primary" onclick="openBookReader('${lesson.id}')">
+                    <i class="fa-solid fa-book-open"></i> قراءة الكتاب
+                </button>
+                <a href="${downloadUrl}" target="_blank" class="btn btn-download" title="تحميل مباشر على الجهاز">
+                    <i class="fa-solid fa-file-arrow-down"></i> تحميل
                 </a>
             `;
         }
@@ -492,7 +601,6 @@ function renderSubjectLessons() {
     });
 }
 
-// تحديث حالة إتمام الدرس في قاعدة البيانات السحابية
 window.toggleLessonComplete = async function(lessonId, currentStatus) {
     try {
         await updateDoc(doc(db, "lessons", lessonId), {

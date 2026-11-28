@@ -671,4 +671,72 @@ main.container {
     background-color: #f3effa;
     border: 1px solid rgba(107, 70, 193, 0.12);
     display: block;
+}/* =========================================================================
+9. عارض الكتب والملخصات المدمج (PDF Reader Modal)
+   ========================================================================= */
+.pdf-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(25, 18, 38, 0.78);
+    backdrop-filter: blur(4px);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+
+.pdf-modal-box {
+    background: var(--bg-card);
+    width: 100%;
+    max-width: 1000px;
+    height: 90vh;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    border: 1px solid var(--border-color);
+}
+
+.pdf-modal-header {
+    background: var(--primary-light);
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--border-color);
+    flex-wrap: wrap;
+}
+
+.pdf-modal-header h3 {
+    color: var(--primary-color);
+    font-size: 1.05rem;
+    margin: 0;
+    flex: 1;
+    min-width: 180px;
+}
+
+.pdf-modal-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pdf-modal-frame {
+    width: 100%;
+    flex: 1;
+    border: none;
+    background: #f4f2f7;
+}
+
+.lesson-cover.clickable {
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.lesson-cover.clickable:hover {
+    transform: scale(1.02);
+    box-shadow: var(--shadow-md);
 }
