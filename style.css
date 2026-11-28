@@ -1,28 +1,30 @@
 /* =========================================================================
-   1. المتغيرات والألوان الأساسية (CSS Variables & Theme Palette)
-   نظام ألوان هادئ وأنيق: موف، بيج دافئ، وأبيض نقي لراحة العين أثناء المذاكرة
+1. المتغيرات والألوان الأساسية (CSS Variables & Theme Palette)
+   لوحة ألوان دافئة ومريحة للعين: كريمي هادئ، كروت عاجية، وموف لافندر ناعم
    ========================================================================= */
 :root {
-    --primary-color: #6b4c9a;       /* موف أساسي أنيق */
-    --primary-hover: #563b7e;       /* موف أغمق عند التمرير */
-    --primary-light: #f3effa;       /* موف فاتح جداً للخلفيات والتمييز */
-    --secondary-color: #d4a373;     /* بيج ذهبي دافئ */
-    --bg-main: #faf8f5;             /* خلفية الصفحة الرئيسية (بيج فاتح مريح للعين) */
-    --bg-card: #ffffff;             /* خلفية الكروت (أبيض نقي) */
-    --text-main: #2d2a32;           /* لون النصوص الأساسي (رمادي داكن مريح) */
-    --text-muted: #6e6a75;          /* لون النصوص الفرعية */
-    --border-color: #e6e0ec;        /* لون الحدود الفاصلة */
-    --success-color: #2e8b57;       /* أخضر هادئ للإنجاز */
-    --danger-color: #d9534f;        /* أحمر هادئ للحذف والأخطاء */
-    --shadow-sm: 0 2px 8px rgba(107, 76, 154, 0.06);
-    --shadow-md: 0 8px 24px rgba(107, 76, 154, 0.10);
+    --primary-color: #6e5499;       /* موف لافندر هادئ ومريح للعين */
+    --primary-hover: #584080;       /* موف أعمق عند التمرير */
+    --primary-light: #efeaf7;       /* لافندر فاتح ناعم */
+    --secondary-color: #c89b6e;     /* بيج ذهبي دافئ غير لامع */
+    --accent-light: #f8f2ea;        /* بيج كريمي ناعم للشارات */
+    --bg-main: #f7f4ee;             /* خلفية كريمية دافئة مريحة جداً للعين */
+    --bg-card: #fffefb;             /* خلفية كروت عاجية ناعمة */
+    --text-main: #2f2b36;           /* رمادي داكن ناعم بدل الأسود الحاد */
+    --text-muted: #6c6775;          /* رمادي متوسط واضح ومريح */
+    --border-color: #e4ded4;        /* حدود ناعمة غير مزعجة */
+    --success-color: #2f855a;       /* أخضر هادئ للإنجاز */
+    --danger-color: #c53030;        /* أحمر متزن للحذف والتنبيهات */
+    --shadow-sm: 0 2px 8px rgba(47, 43, 54, 0.05);
+    --shadow-md: 0 8px 22px rgba(47, 43, 54, 0.08);
+    --radius-sm: 8px;
     --radius-md: 12px;
     --radius-lg: 18px;
-    --transition: all 0.3s ease;
+    --transition: all 0.25s ease;
 }
 
 /* =========================================================================
-   2. الإعدادات العامة (Global Reset & Base Styles)
+2. الإعدادات العامة (Global Reset & Base Styles)
    ========================================================================= */
 * {
     margin: 0;
@@ -34,8 +36,10 @@
 body {
     background-color: var(--bg-main);
     color: var(--text-main);
-    line-height: 1.6;
+    line-height: 1.65;
     min-height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
 
 .container {
@@ -45,14 +49,12 @@ body {
     padding: 0 20px;
 }
 
-/* كلاسات التحكم في إظهار وإخفاء الصفحات */
 .hidden {
     display: none !important;
 }
 
 /* =========================================================================
-   3. الأزرار وحقول الإدخال (Buttons & Form Inputs)
-   مصممة لتكون كبيرة وواضحة وسهلة اللمس على شاشات الموبايل
+3. الأزرار وحقول الإدخال (Buttons & Form Inputs)
    ========================================================================= */
 .btn {
     display: inline-flex;
@@ -76,7 +78,7 @@ body {
 
 .btn-primary:hover {
     background-color: var(--primary-hover);
-    transform: translateY(-2px);
+    transform: translateY(-1px);
     box-shadow: var(--shadow-md);
 }
 
@@ -86,8 +88,8 @@ body {
 }
 
 .btn-secondary:hover {
-    filter: brightness(0.95);
-    transform: translateY(-2px);
+    filter: brightness(0.96);
+    transform: translateY(-1px);
 }
 
 .btn-outline {
@@ -129,7 +131,7 @@ body {
     border: 1.5px solid var(--border-color);
     border-radius: var(--radius-md);
     font-size: 1rem;
-    background-color: #fcfbfd;
+    background-color: #fcfbf8;
     color: var(--text-main);
     transition: var(--transition);
 }
@@ -139,8 +141,8 @@ body {
 .input-group textarea:focus {
     outline: none;
     border-color: var(--primary-color);
-    background-color: #ffffff;
-    box-shadow: 0 0 0 3px rgba(107, 76, 154, 0.12);
+    background-color: var(--bg-card);
+    box-shadow: 0 0 0 3px rgba(110, 84, 153, 0.12);
 }
 
 .hint {
@@ -151,10 +153,11 @@ body {
 }
 
 /* =========================================================================
-   4. شاشة تسجيل الدخول (Login Screen)
+4. شاشة تسجيل الدخول (Login Screen)
    ========================================================================= */
 #login-screen {
     min-height: 100vh;
+    flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -203,7 +206,7 @@ body {
 }
 
 /* =========================================================================
-   5. الشريط العلوي (Top Header)
+5. الشريط العلوي (Top Header)
    ========================================================================= */
 #main-header {
     background-color: var(--bg-card);
@@ -252,11 +255,12 @@ body {
 }
 
 /* =========================================================================
-   6. الكروت ولوحة تحكم المعلمة (Cards & Admin Dashboard)
+6. الكروت ولوحة تحكم المعلمة (Cards & Admin Dashboard)
    ========================================================================= */
 main.container {
+    flex: 1;
     padding-top: 28px;
-    padding-bottom: 50px;
+    padding-bottom: 40px;
 }
 
 .card {
@@ -282,7 +286,6 @@ main.container {
     gap: 8px;
 }
 
-/* شبكة الإحصائيات */
 .stats-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -320,7 +323,7 @@ main.container {
 
 .stat-icon.accent {
     color: var(--secondary-color);
-    background: #fbf4ed;
+    background: var(--accent-light);
 }
 
 .stat-card h3 {
@@ -333,14 +336,12 @@ main.container {
     font-size: 0.9rem;
 }
 
-/* تقسيم أعمدة لوحة التحكم */
 .admin-layout {
     display: grid;
     grid-template-columns: 1.2fr 1fr;
     gap: 24px;
 }
 
-/* قائمة إدارة الدروس عند جهاد */
 .lessons-manage-list {
     max-height: 360px;
     overflow-y: auto;
@@ -357,6 +358,7 @@ main.container {
     background: var(--bg-main);
     border-radius: var(--radius-md);
     border: 1px solid var(--border-color);
+    gap: 10px;
 }
 
 .manage-item-info h4 {
@@ -387,10 +389,10 @@ main.container {
 }
 
 /* =========================================================================
-   7. واجهة الطالبة ميرفت (Student Dashboard & Motivation Banner)
+7. واجهة الطالبة ميرفت (Student Dashboard & Motivation Banner)
    ========================================================================= */
 .motivation-banner {
-    background: linear-gradient(135deg, var(--primary-color) 0%, #8665b8 100%);
+    background: linear-gradient(135deg, var(--primary-color) 0%, #866bb5 100%);
     color: #ffffff;
     padding: 22px 24px;
     border-radius: var(--radius-lg);
@@ -448,7 +450,6 @@ main.container {
     transform: rotate(90deg);
 }
 
-/* شريط الإنجاز العام */
 .overall-progress-card {
     background: var(--bg-card);
     padding: 20px 24px;
@@ -488,7 +489,6 @@ main.container {
     transition: width 0.5s ease;
 }
 
-/* كروت المواد الدراسية */
 .section-title {
     font-size: 1.3rem;
     margin-bottom: 18px;
@@ -514,7 +514,7 @@ main.container {
 }
 
 .subject-card:hover {
-    transform: translateY(-4px);
+    transform: translateY(-3px);
     border-color: var(--primary-color);
     box-shadow: var(--shadow-md);
 }
@@ -551,7 +551,6 @@ main.container {
     color: var(--text-main);
 }
 
-/* صفحة تفاصيل دروس المادة */
 .details-header {
     display: flex;
     align-items: center;
@@ -581,7 +580,7 @@ main.container {
 
 .lesson-card.completed {
     border-color: var(--success-color);
-    background-color: #fbfefc;
+    background-color: #f4fbf7;
 }
 
 .lesson-card h4 {
@@ -617,7 +616,7 @@ main.container {
 }
 
 .btn-complete {
-    background-color: #f0f0f0;
+    background-color: #efece6;
     color: var(--text-main);
 }
 
@@ -627,7 +626,7 @@ main.container {
 }
 
 /* =========================================================================
-   8. التجاوب مع شاشات الموبايل والتابلت (Responsive Media Queries)
+8. التجاوب مع شاشات الموبايل والتابلت (Responsive Media Queries)
    ========================================================================= */
 @media (max-width: 850px) {
     .admin-layout {
@@ -645,7 +644,7 @@ main.container {
     }
 
     .badge {
-        display: none; /* توفير مساحة على الشاشات الصغيرة جداً */
+        display: none;
     }
 
     .motivation-banner {
@@ -661,23 +660,26 @@ main.container {
     .login-card {
         padding: 28px 20px;
     }
-}/* تنسيق صورة غلاف الدرس أو الكتاب داخل الكارت */
+}
+
 .lesson-cover {
     width: 100%;
     height: 175px;
     object-fit: cover;
     border-radius: 12px;
     margin-bottom: 14px;
-    background-color: #f3effa;
-    border: 1px solid rgba(107, 70, 193, 0.12);
+    background-color: var(--primary-light);
+    border: 1px solid var(--border-color);
     display: block;
-}/* =========================================================================
+}
+
+/* =========================================================================
 9. عارض الكتب والملخصات المدمج (PDF Reader Modal)
    ========================================================================= */
 .pdf-modal {
     position: fixed;
     inset: 0;
-    background: rgba(25, 18, 38, 0.78);
+    background: rgba(28, 24, 38, 0.72);
     backdrop-filter: blur(4px);
     z-index: 9999;
     display: flex;
@@ -695,7 +697,7 @@ main.container {
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
     border: 1px solid var(--border-color);
 }
 
@@ -728,7 +730,7 @@ main.container {
     width: 100%;
     flex: 1;
     border: none;
-    background: #f4f2f7;
+    background: var(--bg-main);
 }
 
 .lesson-cover.clickable {
@@ -739,7 +741,8 @@ main.container {
 .lesson-cover.clickable:hover {
     transform: scale(1.02);
     box-shadow: var(--shadow-md);
-}/* دمج خانة رابط الغلاف وأيقونة الرفع من الجهاز في سطر واحد */
+}
+
 .cover-input-row {
     display: flex;
     align-items: stretch;
@@ -770,4 +773,160 @@ main.container {
     background-color: var(--primary-color);
     color: #ffffff;
     border-color: var(--primary-color);
+}
+
+/* =========================================================================
+10. دعم الاتجاه الإنجليزي (LTR Support)
+   ========================================================================= */
+html[dir="ltr"] .fa-arrow-left,
+html[dir="ltr"] .fa-arrow-right {
+    transform: rotate(180deg);
+}
+
+html[dir="ltr"] .manage-item {
+    border-right: none;
+    border-left: 4px solid var(--primary-color);
+}
+
+/* =========================================================================
+11. الوضع الليلي الناعم، التبويبات، البحث، وملاحظات الطالبة
+   ========================================================================= */
+body.dark-mode {
+    --primary-color: #967bc7;
+    --primary-hover: #8365b8;
+    --primary-light: #2b263b;
+    --secondary-color: #c89b6e;
+    --accent-light: #2f2822;
+    --bg-main: #1b1824;
+    --bg-card: #242030;
+    --text-main: #ece8f3;
+    --text-muted: #a69fb8;
+    --border-color: #363047;
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.22);
+    --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.28);
+}
+
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea {
+    background-color: #1e1a29;
+    color: var(--text-main);
+    border-color: var(--border-color);
+}
+
+body.dark-mode .lesson-card.completed {
+    background-color: #1f332b;
+    border-color: #2f6b53;
+}
+
+.filter-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.category-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tab-btn {
+    padding: 8px 14px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border-color);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.tab-btn.active,
+.tab-btn:hover {
+    background: var(--primary-color);
+    color: #ffffff;
+    border-color: var(--primary-color);
+}
+
+.search-box {
+    position: relative;
+    min-width: 230px;
+    flex: 1;
+    max-width: 320px;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 9px 36px 9px 14px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border-color);
+    font-family: inherit;
+    font-size: 0.9rem;
+}
+
+html[dir="ltr"] .search-box input {
+    padding: 9px 14px 9px 36px;
+}
+
+.search-box i {
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+html[dir="ltr"] .search-box i {
+    right: auto;
+    left: 13px;
+}
+
+.student-note-box {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border-color);
+    display: flex;
+    gap: 6px;
+}
+
+.student-note-box input {
+    flex: 1;
+    padding: 7px 10px;
+    font-size: 0.85rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+}
+
+.admin-note-badge {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--accent-light);
+    color: #9c662b;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+body.dark-mode .admin-note-badge {
+    color: #e2b482;
+}
+
+/* =========================================================================
+12. تذييل الحقوق (Footer)
+   ========================================================================= */
+.site-footer {
+    text-align: center;
+    padding: 16px 20px;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--border-color);
+    background-color: var(--bg-card);
 }

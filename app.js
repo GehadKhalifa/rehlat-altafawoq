@@ -19,37 +19,236 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
 /* =========================================================================
-2. الإعدادات وكلمات المرور
+2. الإعدادات وكلمات المرور وقاموس اللغتين (AR / EN)
    ========================================================================= */
 const CREDENTIALS = {
     admin: "admin123",
     student: "2026"
 };
 
+let currentLang = localStorage.getItem("rehlat_lang") || "ar";
+let isDarkMode = false;
+
+const I18N = {
+    ar: {
+        appTitle: "رحلة التفوق",
+        loginSubtitle: "منصة المتابعة التعليمية الخاصة – مع جهاد خليفة",
+        selectRoleLabel: "اختاري الحساب للدخول:",
+        studentOption: "حساب الطالبة (ميرفت 🎓)",
+        adminOption: "حساب المعلمة (جهاد 👩‍💻)",
+        passLabel: "كلمة المرور (رمز الدخول):",
+        passPlaceholder: "اكتبي رمز الدخول...",
+        loginBtn: "تسجيل الدخول",
+        loginError: "رمز الدخول غير صحيح، تأكدي وحاولي مرة أخرى!",
+        logout: "خروج",
+        welcomeAdmin: "أهلاً م. جهاد 👩‍💻",
+        welcomeStudent: "أهلاً بالبطلة ميرفت 🎓",
+        overallProgress: "مستوى إنجازك العام",
+        subjectsTitle: "المواد الدراسية",
+        backToSubjects: "العودة لكل المواد",
+        lessonsCount: (done, total) => `${done} / ${total} دروس`,
+        noLessons: "لا يوجد محتوى مطابق في هذا القسم حالياً 🪻",
+        watchVideo: "مشاهدة الشرح",
+        readBook: "قراءة الكتاب",
+        download: "تحميل",
+        downloadBook: "تحميل الكتاب",
+        close: "إغلاق",
+        markComplete: "تحديد كمكتمل",
+        completedDone: "تمت المذاكرة بنجاح 🎉",
+        msgFromGehad: "رسالة خاصة من أختك جهاد 🪻",
+        msgMotivational: "رسالة تحفيزية ليكِ ✨",
+        msgEnergy: "جرعة طاقة إيجابية ✨",
+        nextLangLabel: "English",
+        tabAll: "الكل",
+        tabBook: "📖 الكتب",
+        tabVideo: "🎥 الشروحات",
+        tabSummary: "📝 الملخصات",
+        searchPlaceholder: "ابحثي عن كتاب أو درس...",
+        notePlaceholder: "اكتبي ملاحظتك (رقم الصفحة أو سؤال لجهاد)...",
+        saveNoteTitle: "حفظ الملاحظة",
+        noteSavedAlert: "تم حفظ ملاحظتك وستظهر لجهاد ✨",
+        subjects: {
+            physics: "الفيزياء",
+            chemistry: "الكيمياء",
+            biology: "الأحياء",
+            arabic: "اللغة العربية",
+            english: "اللغة الإنجليزية",
+            second_lang: "اللغة الثانية"
+        },
+        quotes: [
+            "كل خطوة صغيرة بتاخديها النهاردة بتقربك لحلمك.. استمري يا ميرفت! 🪻",
+            "تعب المذاكرة مؤقت، لكن فرحة النجاح والمجموع الكبير بتعيش العمر كله ✨",
+            "أنتِ قدها وقدود، ركزي في درس النهاردة وسيبي الباقي على ربنا 💪",
+            "الفيزياء والكيمياء محتاجين هدوء وتركيز، خدي نفس عميق وابدئي بسم الله 🌟",
+            "فخورة بيكِ وبمجهودك كل يوم.. كملي يا بطلة الثانوية العامة 🎓",
+            "النجاح مش ضربة حظ، النجاح هو التزامك النهاردة وأنتِ بتذاكري خطوة بخطوة 📚"
+        ]
+    },
+    en: {
+        appTitle: "Rehlat Al-Tafawoq",
+        loginSubtitle: "Private Educational Tracking Platform – with Gehad Khalifa",
+        selectRoleLabel: "Select Account to Sign In:",
+        studentOption: "Student Account (Mervat 🎓)",
+        adminOption: "Teacher Account (Gehad 👩‍💻)",
+        passLabel: "Access Code (Password):",
+        passPlaceholder: "Enter access code...",
+        loginBtn: "Sign In",
+        loginError: "Incorrect access code, please try again!",
+        logout: "Logout",
+        welcomeAdmin: "Welcome, Eng. Gehad 👩‍💻",
+        welcomeStudent: "Welcome, Champion Mervat 🎓",
+        overallProgress: "Your Overall Progress",
+        subjectsTitle: "Subjects",
+        backToSubjects: "Back to All Subjects",
+        lessonsCount: (done, total) => `${done} / ${total} Lessons`,
+        noLessons: "No matching content found in this section yet 🪻",
+        watchVideo: "Watch Video",
+        readBook: "Read Book",
+        download: "Download",
+        downloadBook: "Download Book",
+        close: "Close",
+        markComplete: "Mark as Completed",
+        completedDone: "Completed Successfully 🎉",
+        msgFromGehad: "Special Message from Your Sister Gehad 🪻",
+        msgMotivational: "Motivational Note for You ✨",
+        msgEnergy: "Positive Energy Boost ✨",
+        nextLangLabel: "عربي",
+        tabAll: "All",
+        tabBook: "📖 Books",
+        tabVideo: "🎥 Videos",
+        tabSummary: "📝 Summaries",
+        searchPlaceholder: "Search for a book or lesson...",
+        notePlaceholder: "Write a note (page number or question for Gehad)...",
+        saveNoteTitle: "Save Note",
+        noteSavedAlert: "Your note has been saved for Gehad ✨",
+        subjects: {
+            physics: "Physics",
+            chemistry: "Chemistry",
+            biology: "Biology",
+            arabic: "Arabic Language",
+            english: "English Language",
+            second_lang: "Second Language"
+        },
+        quotes: [
+            "Every small step you take today brings you closer to your dream.. Keep going, Mervat! 🪻",
+            "Study fatigue is temporary, but the joy of success lasts a lifetime ✨",
+            "You've got this! Focus on today's lesson and trust the process 💪",
+            "Physics and Chemistry need calm focus—take a deep breath and begin 🌟",
+            "So proud of you and your daily effort.. Keep shining, high school champion 🎓",
+            "Success isn't luck; it's your commitment today, step by step 📚"
+        ]
+    }
+};
+
 const SUBJECTS = [
-    { id: "physics", name: "الفيزياء", emoji: "⚡" },
-    { id: "chemistry", name: "الكيمياء", emoji: "🧪" },
-    { id: "biology", name: "الأحياء", emoji: "🧬" },
-    { id: "arabic", name: "اللغة العربية", emoji: "📖" },
-    { id: "english", name: "اللغة الإنجليزية", emoji: "🌍" },
-    { id: "second_lang", name: "اللغة الثانية", emoji: "🗣️" }
+    { id: "physics", emoji: "⚡" },
+    { id: "chemistry", emoji: "🧪" },
+    { id: "biology", emoji: "🧬" },
+    { id: "arabic", emoji: "📖" },
+    { id: "english", emoji: "🌍" },
+    { id: "second_lang", emoji: "🗣️" }
 ];
 
-const DEFAULT_QUOTES = [
-    "كل خطوة صغيرة بتاخديها النهاردة بتقربك لحلمك.. استمري يا ميرفت! 🪻",
-    "تعب المذاكرة مؤقت، لكن فرحة النجاح والمجموع الكبير بتعيش العمر كله ✨",
-    "أنتِ قدها وقدود، ركزي في درس النهاردة وسيبي الباقي على ربنا 💪",
-    "الفيزياء والكيمياء محتاجين هدوء وتركيز، خدي نفس عميق وابدئي بسم الله 🌟",
-    "فخورة بيكِ وبمجهودك كل يوم.. كملي يا بطلة الثانوية العامة 🎓",
-    "النجاح مش ضربة حظ، النجاح هو التزامك النهاردة وأنتِ بتذاكري خطوة بخطوة 📚"
-];
+function getSubjectName(id) {
+    return I18N[currentLang].subjects[id] || id;
+}
 
 /* =========================================================================
-3. متغيرات البيانات والمزامنة اللحظية
+3. تطبيق اللغة والوضع الليلي
+   ========================================================================= */
+function applyTheme() {
+    document.body.classList.toggle("dark-mode", isDarkMode);
+    const icon = isDarkMode ? "fa-sun" : "fa-moon";
+    document.querySelectorAll(".theme-toggle-btn").forEach(btn => {
+        btn.innerHTML = `<i class="fa-solid ${icon}"></i>`;
+    });
+}
+
+window.toggleDarkMode = function() {
+    isDarkMode = !isDarkMode;
+    localStorage.setItem("rehlat_dark", isDarkMode);
+    applyTheme();
+};
+
+function applyLanguage() {
+    const t = I18N[currentLang];
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+
+    document.querySelectorAll(".lang-btn-text").forEach(el => el.textContent = t.nextLangLabel);
+
+    const logoTitle = document.querySelector(".logo-area h1");
+    const logoSub = document.querySelector(".logo-area p");
+    const brandTitle = document.querySelector(".brand h2");
+    if (logoTitle) logoTitle.textContent = t.appTitle;
+    if (logoSub) logoSub.textContent = t.loginSubtitle;
+    if (brandTitle) brandTitle.textContent = t.appTitle;
+
+    const roleLabel = document.querySelector("label[for='user-role']");
+    const studentOpt = document.querySelector("#user-role option[value='student']");
+    const adminOpt = document.querySelector("#user-role option[value='admin']");
+    const passLabel = document.querySelector("label[for='access-code']");
+    const passInput = document.getElementById("access-code");
+    const loginBtnSpan = document.querySelector("#login-form button[type='submit'] span");
+
+    if (roleLabel) roleLabel.textContent = t.selectRoleLabel;
+    if (studentOpt) studentOpt.textContent = t.studentOption;
+    if (adminOpt) adminOpt.textContent = t.adminOption;
+    if (passLabel) passLabel.textContent = t.passLabel;
+    if (passInput) passInput.placeholder = t.passPlaceholder;
+    if (loginBtnSpan) loginBtnSpan.textContent = t.loginBtn;
+
+    document.querySelectorAll("[data-i18n='logout']").forEach(el => el.textContent = t.logout);
+
+    const progressHeading = document.querySelector(".overall-progress-card h3");
+    const subjectsHeading = document.querySelector("#subjects-view .section-title");
+    const backBtn = document.getElementById("back-to-subjects-btn");
+    const modalDownloadBtn = document.getElementById("pdf-modal-download");
+    const modalCloseBtn = document.getElementById("close-pdf-modal");
+    const searchInput = document.getElementById("lesson-search-input");
+
+    if (progressHeading) progressHeading.textContent = t.overallProgress;
+    if (subjectsHeading) subjectsHeading.textContent = t.subjectsTitle;
+    if (backBtn) backBtn.innerHTML = `<i class="fa-solid fa-arrow-right"></i> ${t.backToSubjects}`;
+    if (modalDownloadBtn) modalDownloadBtn.innerHTML = `<i class="fa-solid fa-file-arrow-down"></i> ${t.downloadBook}`;
+    if (modalCloseBtn) modalCloseBtn.innerHTML = `<i class="fa-solid fa-xmark"></i> ${t.close}`;
+    if (searchInput) searchInput.placeholder = t.searchPlaceholder;
+
+    const tabMap = { all: t.tabAll, book: t.tabBook, video: t.tabVideo, summary: t.tabSummary };
+    document.querySelectorAll("#category-tabs .tab-btn").forEach(btn => {
+        const type = btn.dataset.type;
+        if (tabMap[type]) btn.textContent = tabMap[type];
+    });
+
+    if (currentRole === "admin") {
+        welcomeBadge.textContent = t.welcomeAdmin;
+        renderAdminDashboard();
+    } else if (currentRole === "student") {
+        welcomeBadge.textContent = t.welcomeStudent;
+        updateMotivationBanner();
+        renderSubjectsGrid();
+        if (currentSubjectId) {
+            const subjectObj = SUBJECTS.find(s => s.id === currentSubjectId);
+            document.getElementById("current-subject-title").textContent = `${subjectObj.emoji} ${getSubjectName(currentSubjectId)}`;
+            renderSubjectLessons();
+        }
+    }
+}
+
+window.toggleLanguage = function() {
+    currentLang = currentLang === "ar" ? "en" : "ar";
+    localStorage.setItem("rehlat_lang", currentLang);
+    applyLanguage();
+};
+
+/* =========================================================================
+4. متغيرات البيانات والمزامنة اللحظية
    ========================================================================= */
 let lessonsData = [];
 let customMotivation = "";
 let currentSubjectId = null;
+let currentCategoryFilter = "all";
+let currentSearchQuery = "";
 let currentRole = null;
 let editingLessonId = null;
 let uploadedCoverDataUrl = "";
@@ -82,7 +281,7 @@ onSnapshot(doc(db, "settings", "motivation"), (docSnap) => {
 });
 
 /* =========================================================================
-4. أدوات معالجة الروابط (معاينة + تحميل مباشر) وضغط الصور
+5. أدوات معالجة الروابط وضغط الصور
    ========================================================================= */
 function extractDriveFileId(url) {
     if (!url) return "";
@@ -166,7 +365,7 @@ if (coverFileInput) {
 }
 
 /* =========================================================================
-5. التحكم في عارض الكتب المدمج (PDF Reader Modal)
+6. عارض الكتب المدمج (PDF Reader Modal)
    ========================================================================= */
 const pdfModal = document.getElementById("pdf-reader-modal");
 const pdfModalTitle = document.getElementById("pdf-modal-title");
@@ -199,9 +398,7 @@ function closeBookReader() {
     document.body.style.overflow = "";
 }
 
-if (closePdfModalBtn) {
-    closePdfModalBtn.addEventListener("click", closeBookReader);
-}
+if (closePdfModalBtn) closePdfModalBtn.addEventListener("click", closeBookReader);
 if (pdfModal) {
     pdfModal.addEventListener("click", (e) => {
         if (e.target === pdfModal) closeBookReader();
@@ -209,7 +406,7 @@ if (pdfModal) {
 }
 
 /* =========================================================================
-6. تسجيل الدخول والخروج
+7. تسجيل الدخول والخروج
    ========================================================================= */
 const loginScreen = document.getElementById("login-screen");
 const mainHeader = document.getElementById("main-header");
@@ -233,16 +430,16 @@ loginForm.addEventListener("submit", (e) => {
         document.getElementById("access-code").value = "";
 
         if (role === "admin") {
-            welcomeBadge.textContent = "أهلاً م. جهاد 👩‍💻";
+            welcomeBadge.textContent = I18N[currentLang].welcomeAdmin;
             adminDashboard.classList.remove("hidden");
             renderAdminDashboard();
         } else {
-            welcomeBadge.textContent = "أهلاً بالبطلة ميرفت 🎓";
+            welcomeBadge.textContent = I18N[currentLang].welcomeStudent;
             studentDashboard.classList.remove("hidden");
             renderStudentDashboard();
         }
     } else {
-        loginError.textContent = "رمز الدخول غير صحيح، تأكدي وحاولي مرة أخرى!";
+        loginError.textContent = I18N[currentLang].loginError;
     }
 });
 
@@ -258,8 +455,15 @@ logoutBtn.addEventListener("click", () => {
 });
 
 /* =========================================================================
-7. وظائف لوحة تحكم جهاد (إضافة + تعديل + حذف)
+8. وظائف لوحة تحكم جهاد (إضافة + تصنيف + تعديل + عرض ملاحظات ميرفت)
    ========================================================================= */
+function inferContentType(lesson) {
+    if (lesson.contentType) return lesson.contentType;
+    if (lesson.videoUrl && !lesson.driveUrl) return "video";
+    if (lesson.title && lesson.title.includes("كتاب")) return "book";
+    return "summary";
+}
+
 function renderAdminDashboard() {
     const total = lessonsData.length;
     const completed = lessonsData.filter(lesson => lesson.completed).length;
@@ -277,14 +481,22 @@ function renderAdminDashboard() {
         return;
     }
 
+    const typeLabels = { book: "📖 كتاب", video: "🎥 شرح", summary: "📝 ملخص" };
+
     lessonsData.slice().reverse().forEach(lesson => {
         const subjectObj = SUBJECTS.find(s => s.id === lesson.subject);
+        const type = inferContentType(lesson);
+        const noteHtml = lesson.studentNote
+            ? `<div class="admin-note-badge"><i class="fa-solid fa-comment-dots"></i> ملاحظة ميرفت: ${lesson.studentNote}</div>`
+            : "";
+
         const item = document.createElement("div");
         item.className = "manage-item";
         item.innerHTML = `
             <div class="manage-item-info">
-                <span>${subjectObj ? subjectObj.emoji + " " + subjectObj.name : ""} ${lesson.completed ? "✅ (مكتمل)" : ""}</span>
+                <span>${subjectObj ? subjectObj.emoji + " " + getSubjectName(subjectObj.id) : ""} • ${typeLabels[type] || ""} ${lesson.completed ? "✅" : ""}</span>
                 <h4>${lesson.title}</h4>
+                ${noteHtml}
             </div>
             <div style="display: flex; gap: 6px; flex-shrink: 0;">
                 <button class="btn-delete" style="background: var(--primary-light); color: var(--primary-color);" onclick="startEditLesson('${lesson.id}')" title="تعديل الدرس">
@@ -308,6 +520,9 @@ window.startEditLesson = function(id) {
     if (coverFileInput) coverFileInput.value = "";
 
     document.getElementById("subject-select").value = lesson.subject;
+    const typeSelect = document.getElementById("content-type-select");
+    if (typeSelect) typeSelect.value = inferContentType(lesson);
+
     document.getElementById("lesson-title").value = lesson.title || "";
     document.getElementById("video-url").value = lesson.videoUrl || "";
     document.getElementById("drive-url").value = lesson.driveUrl || "";
@@ -383,6 +598,8 @@ document.getElementById("add-lesson-form").addEventListener("submit", async (e) 
 
     try {
         const subject = document.getElementById("subject-select").value;
+        const typeSelect = document.getElementById("content-type-select");
+        const contentType = typeSelect ? typeSelect.value : "book";
         const title = document.getElementById("lesson-title").value.trim();
         const videoUrl = document.getElementById("video-url").value.trim();
         const rawDriveUrl = document.getElementById("drive-url").value.trim();
@@ -395,6 +612,7 @@ document.getElementById("add-lesson-form").addEventListener("submit", async (e) 
         if (editingLessonId) {
             await updateDoc(doc(db, "lessons", editingLessonId), {
                 subject: subject,
+                contentType: contentType,
                 title: title,
                 videoUrl: videoUrl,
                 driveUrl: directDriveUrl,
@@ -405,11 +623,13 @@ document.getElementById("add-lesson-form").addEventListener("submit", async (e) 
         } else {
             await addDoc(collection(db, "lessons"), {
                 subject: subject,
+                contentType: contentType,
                 title: title,
                 videoUrl: videoUrl,
                 driveUrl: directDriveUrl,
                 coverUrl: finalCoverUrl,
                 completed: false,
+                studentNote: "",
                 createdAt: Date.now()
             });
             resetFormMode();
@@ -457,7 +677,7 @@ document.getElementById("motivation-form").addEventListener("submit", async (e) 
 });
 
 /* =========================================================================
-8. وظائف واجهة الطالبة ميرفت (قراءة الكتاب + تحميل مباشر)
+9. وظائف واجهة الطالبة ميرفت (التبويبات + البحث + الملاحظات)
    ========================================================================= */
 function renderStudentDashboard() {
     updateMotivationBanner();
@@ -469,25 +689,27 @@ function renderStudentDashboard() {
 }
 
 function updateMotivationBanner() {
+    const t = I18N[currentLang];
     const textEl = document.getElementById("motivation-text");
     const sourceEl = document.getElementById("motivation-source");
 
     if (customMotivation) {
-        sourceEl.textContent = "رسالة خاصة من أختك جهاد 🪻";
+        sourceEl.textContent = t.msgFromGehad;
         textEl.textContent = customMotivation;
     } else {
-        sourceEl.textContent = "رسالة تحفيزية ليكِ ✨";
-        const randomIndex = Math.floor(Math.random() * DEFAULT_QUOTES.length);
-        textEl.textContent = DEFAULT_QUOTES[randomIndex];
+        sourceEl.textContent = t.msgMotivational;
+        const randomIndex = Math.floor(Math.random() * t.quotes.length);
+        textEl.textContent = t.quotes[randomIndex];
     }
 }
 
 document.getElementById("next-quote-btn").addEventListener("click", () => {
+    const t = I18N[currentLang];
     const textEl = document.getElementById("motivation-text");
     const sourceEl = document.getElementById("motivation-source");
-    sourceEl.textContent = "جرعة طاقة إيجابية ✨";
-    const randomIndex = Math.floor(Math.random() * DEFAULT_QUOTES.length);
-    textEl.textContent = DEFAULT_QUOTES[randomIndex];
+    sourceEl.textContent = t.msgEnergy;
+    const randomIndex = Math.floor(Math.random() * t.quotes.length);
+    textEl.textContent = t.quotes[randomIndex];
 });
 
 function updateOverallProgress() {
@@ -500,6 +722,7 @@ function updateOverallProgress() {
 }
 
 function renderSubjectsGrid() {
+    const t = I18N[currentLang];
     const grid = document.getElementById("subjects-grid");
     grid.innerHTML = "";
 
@@ -516,9 +739,9 @@ function renderSubjectsGrid() {
         card.innerHTML = `
             <div class="subject-top">
                 <div class="subject-emoji">${subject.emoji}</div>
-                <span class="subject-count">${completedCount} / ${totalCount} دروس</span>
+                <span class="subject-count">${t.lessonsCount(completedCount, totalCount)}</span>
             </div>
-            <h4>${subject.name}</h4>
+            <h4>${getSubjectName(subject.id)}</h4>
             <div class="progress-bar-bg">
                 <div class="progress-bar-fill" style="width: ${percent}%;"></div>
             </div>
@@ -529,25 +752,68 @@ function renderSubjectsGrid() {
 
 function openSubjectDetails(subjectId) {
     currentSubjectId = subjectId;
-    const subjectObj = SUBJECTS.find(s => s.id === subjectId);
+    currentCategoryFilter = "all";
+    currentSearchQuery = "";
 
+    const searchInput = document.getElementById("lesson-search-input");
+    if (searchInput) searchInput.value = "";
+    document.querySelectorAll("#category-tabs .tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.type === "all");
+    });
+
+    const subjectObj = SUBJECTS.find(s => s.id === subjectId);
     document.getElementById("subjects-view").classList.add("hidden");
     document.getElementById("subject-details-view").classList.remove("hidden");
-    document.getElementById("current-subject-title").textContent = `${subjectObj.emoji} ${subjectObj.name}`;
+    document.getElementById("current-subject-title").textContent = `${subjectObj.emoji} ${getSubjectName(subjectId)}`;
 
     renderSubjectLessons();
 }
 
+window.setCategoryFilter = function(type) {
+    currentCategoryFilter = type;
+    document.querySelectorAll("#category-tabs .tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.type === type);
+    });
+    renderSubjectLessons();
+};
+
+window.handleLessonSearch = function(query) {
+    currentSearchQuery = query.trim().toLowerCase();
+    renderSubjectLessons();
+};
+
+window.saveStudentNote = async function(lessonId) {
+    const input = document.getElementById(`note-input-${lessonId}`);
+    if (!input) return;
+    try {
+        await updateDoc(doc(db, "lessons", lessonId), {
+            studentNote: input.value.trim()
+        });
+        alert(I18N[currentLang].noteSavedAlert);
+    } catch (error) {
+        console.error("Error saving note:", error);
+    }
+};
+
 function renderSubjectLessons() {
+    const t = I18N[currentLang];
     const container = document.getElementById("student-lessons-container");
     container.innerHTML = "";
 
-    const filteredLessons = lessonsData.filter(l => l.subject === currentSubjectId);
+    let filteredLessons = lessonsData.filter(l => l.subject === currentSubjectId);
+
+    if (currentCategoryFilter !== "all") {
+        filteredLessons = filteredLessons.filter(l => inferContentType(l) === currentCategoryFilter);
+    }
+
+    if (currentSearchQuery) {
+        filteredLessons = filteredLessons.filter(l => (l.title || "").toLowerCase().includes(currentSearchQuery));
+    }
 
     if (filteredLessons.length === 0) {
         container.innerHTML = `
             <div class="card" style="grid-column: 1 / -1; text-align: center;">
-                <p style="color: var(--text-muted);">لم يتم إضافة دروس أو ملخصات في هذه المادة حتى الآن 🪻</p>
+                <p style="color: var(--text-muted);">${t.noLessons}</p>
             </div>
         `;
         return;
@@ -558,7 +824,7 @@ function renderSubjectLessons() {
         card.className = `lesson-card ${lesson.completed ? "completed" : ""}`;
 
         const coverSrc = lesson.coverUrl || getYouTubeThumbnail(lesson.videoUrl);
-        const clickAttr = lesson.driveUrl ? `onclick="openBookReader('${lesson.id}')" title="اضغطي لفتح وقراءة الكتاب"` : "";
+        const clickAttr = lesson.driveUrl ? `onclick="openBookReader('${lesson.id}')" title="${t.readBook}"` : "";
         const coverHtml = coverSrc 
             ? `<img src="${coverSrc}" alt="${lesson.title}" class="lesson-cover ${lesson.driveUrl ? "clickable" : ""}" ${clickAttr} onerror="this.style.display='none'">` 
             : "";
@@ -567,7 +833,7 @@ function renderSubjectLessons() {
         if (lesson.videoUrl) {
             linksHtml += `
                 <a href="${lesson.videoUrl}" target="_blank" class="btn btn-outline">
-                    <i class="fa-brands fa-youtube"></i> مشاهدة الشرح
+                    <i class="fa-brands fa-youtube"></i> ${t.watchVideo}
                 </a>
             `;
         }
@@ -575,14 +841,16 @@ function renderSubjectLessons() {
             const downloadUrl = convertDriveToDirectDownload(lesson.driveUrl);
             linksHtml += `
                 <button type="button" class="btn btn-primary" onclick="openBookReader('${lesson.id}')">
-                    <i class="fa-solid fa-book-open"></i> قراءة الكتاب
+                    <i class="fa-solid fa-book-open"></i> ${t.readBook}
                 </button>
-                <a href="${downloadUrl}" target="_blank" class="btn btn-download" title="تحميل مباشر على الجهاز">
-                    <i class="fa-solid fa-file-arrow-down"></i> تحميل
+                <a href="${downloadUrl}" target="_blank" class="btn btn-download" title="${t.downloadBook}">
+                    <i class="fa-solid fa-file-arrow-down"></i> ${t.download}
                 </a>
             `;
         }
         linksHtml += `</div>`;
+
+        const escapedNote = (lesson.studentNote || "").replace(/"/g, "&quot;");
 
         card.innerHTML = `
             <div>
@@ -593,8 +861,14 @@ function renderSubjectLessons() {
                 ${(lesson.videoUrl || lesson.driveUrl) ? linksHtml : ""}
                 <button class="btn btn-complete ${lesson.completed ? "done" : ""}" onclick="toggleLessonComplete('${lesson.id}', ${lesson.completed})">
                     <i class="fa-solid ${lesson.completed ? "fa-circle-check" : "fa-check"}"></i>
-                    <span>${lesson.completed ? "تمت المذاكرة بنجاح 🎉" : "تحديد كمكتمل"}</span>
+                    <span>${lesson.completed ? t.completedDone : t.markComplete}</span>
                 </button>
+                <div class="student-note-box">
+                    <input type="text" id="note-input-${lesson.id}" value="${escapedNote}" placeholder="${t.notePlaceholder}">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="saveStudentNote('${lesson.id}')" title="${t.saveNoteTitle}">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                    </button>
+                </div>
             </div>
         `;
         container.appendChild(card);
@@ -618,3 +892,7 @@ document.getElementById("back-to-subjects-btn").addEventListener("click", () => 
     document.getElementById("subjects-view").classList.remove("hidden");
     renderSubjectsGrid();
 });
+
+isDarkMode = false;
+applyTheme();
+applyLanguage();

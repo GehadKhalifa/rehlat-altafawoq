@@ -26,11 +26,19 @@
 <body>
 
     <!-- =====================================================================
-         1. شاشة تسجيل الدخول (Login Screen)
+1. شاشة تسجيل الدخول (Login Screen)
          تظهر في البداية لتحديد هل المستخدم هو جهاد (المعلمة) أم ميرفت (الطالبة)
          ===================================================================== -->
     <section id="login-screen" class="screen active">
         <div class="login-card">
+            <div style="display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 8px;">
+                <button type="button" id="theme-toggle-btn" class="btn btn-outline btn-sm theme-toggle-btn" onclick="toggleDarkMode()" title="الوضع الليلي / Dark Mode">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <button type="button" class="btn btn-outline btn-sm lang-switch-btn" onclick="toggleLanguage()">
+                    <i class="fa-solid fa-globe"></i> <span class="lang-btn-text">English</span>
+                </button>
+            </div>
             <div class="logo-area">
                 <span class="logo-icon">🪻</span>
                 <h1>رحلة التفوق</h1>
@@ -61,7 +69,7 @@
     </section>
 
     <!-- =====================================================================
-         2. الشريط العلوي المشترك (Top Navigation Bar)
+2. الشريط العلوي المشترك (Top Navigation Bar)
          يظهر بعد تسجيل الدخول في كلا الحسابين
          ===================================================================== -->
     <header id="main-header" class="hidden">
@@ -71,17 +79,23 @@
                 <h2>رحلة التفوق</h2>
             </div>
             <div class="user-info">
+                <button type="button" class="btn btn-outline btn-sm theme-toggle-btn" onclick="toggleDarkMode()" title="الوضع الليلي / Dark Mode">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <button type="button" class="btn btn-outline btn-sm lang-switch-btn" onclick="toggleLanguage()" title="تغيير اللغة / Switch Language">
+                    <i class="fa-solid fa-globe"></i> <span class="lang-btn-text">English</span>
+                </button>
                 <span id="welcome-user-badge" class="badge">أهلاً بكِ</span>
                 <button id="logout-btn" class="btn btn-outline btn-sm" title="تسجيل الخروج">
                     <i class="fa-solid fa-right-from-bracket"></i>
-                    <span>خروج</span>
+                    <span data-i18n="logout">خروج</span>
                 </button>
             </div>
         </div>
     </header>
 
     <!-- =====================================================================
-         3. لوحة تحكم جهاد (Admin / Teacher Dashboard)
+3. لوحة تحكم جهاد (Admin / Teacher Dashboard)
          خاصة بإضافة المواد، الدروس، الروابط، والرسائل التشجيعية
          ===================================================================== -->
     <main id="admin-dashboard" class="container screen hidden">
@@ -131,6 +145,15 @@
                     </div>
 
                     <div class="input-group">
+                        <label for="content-type-select">نوع المحتوى:</label>
+                        <select id="content-type-select" required>
+                            <option value="book">📖 كتاب دراسي</option>
+                            <option value="video">🎥 فيديو شرح</option>
+                            <option value="summary">📝 ملخص أو مراجعة</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
                         <label for="lesson-title">عنوان الدرس أو الملف:</label>
                         <input type="text" id="lesson-title" placeholder="مثال: كتاب الشرح – مستر محمد صلاح (3 ثانوي)" required>
                     </div>
@@ -144,8 +167,9 @@
                         <label for="drive-url">رابط الملخص أو الكتاب (Google Drive - اختياري):</label>
                         <input type="url" id="drive-url" placeholder="رابط المشاركة من Google Drive...">
                         <small class="hint">سيتم تحويل الرابط تلقائياً ليدعم التحميل المباشر لميرفت.</small>
-                  </div>
-                 <div class="input-group">
+                    </div>
+
+                    <div class="input-group">
                         <label for="cover-url">صورة الغلاف (اختياري):</label>
                         <div class="cover-input-row">
                             <input type="url" id="cover-url" placeholder="رابط من Google Drive أو اختاري صورة من جهازك...">
@@ -195,7 +219,7 @@
     </main>
 
     <!-- =====================================================================
-         4. واجهة الطالبة ميرفت (Student Dashboard)
+4. واجهة الطالبة ميرفت (Student Dashboard)
          تحتوي على الرسائل التشجيعية، كروت المواد، وعرض الدروس للتحميل والمشاهدة
          ===================================================================== -->
     <main id="student-dashboard" class="container screen hidden">
@@ -240,6 +264,19 @@
                 <h2 id="current-subject-title">اسم المادة</h2>
             </div>
 
+            <div class="filter-toolbar">
+                <div class="category-tabs" id="category-tabs">
+                    <button type="button" class="tab-btn active" data-type="all" onclick="setCategoryFilter('all')">الكل</button>
+                    <button type="button" class="tab-btn" data-type="book" onclick="setCategoryFilter('book')">📖 الكتب</button>
+                    <button type="button" class="tab-btn" data-type="video" onclick="setCategoryFilter('video')">🎥 الشروحات</button>
+                    <button type="button" class="tab-btn" data-type="summary" onclick="setCategoryFilter('summary')">📝 الملخصات</button>
+                </div>
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="lesson-search-input" placeholder="ابحثي عن كتاب أو درس..." oninput="handleLessonSearch(this.value)">
+                </div>
+            </div>
+
             <div id="student-lessons-container" class="lessons-cards-grid">
                 <!-- سيتم عرض دروس وملخصات المادة المختارة هنا -->
             </div>
@@ -264,6 +301,10 @@
             <iframe id="pdf-modal-iframe" class="pdf-modal-frame" allow="autoplay"></iframe>
         </div>
     </div>
+
+    <footer class="site-footer">
+        <p>© 2026 منصة رحلة التفوق – تصميم وتطوير: جهاد خليفة. جميع الحقوق محفوظة.</p>
+    </footer>
 
     <script type="module" src="app.js"></script>
 </body>
