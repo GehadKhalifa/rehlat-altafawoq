@@ -62,10 +62,8 @@ onSnapshot(collection(db, "lessons"), (snapshot) => {
         id: docSnap.id,
         ...docSnap.data()
     }));
-    // ترتيب الدروس من الأقدم للأحدث حسب وقت الإضافة
     lessonsData.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 
-    // تحديث الواجهة المفتوحة حالياً تلقائياً
     if (currentRole === "admin") {
         renderAdminDashboard();
     } else if (currentRole === "student") {
@@ -88,13 +86,35 @@ onSnapshot(doc(db, "settings", "motivation"), (docSnap) => {
 });
 
 /* =========================================================================
-   4. محوّل روابط Google Drive الذكي (Direct Download Converter)
+   4. أدوات معالجة الروابط والصور الذكية (Smart URL & Thumbnail Helpers)
    ========================================================================= */
+// تحويل رابط Google Drive إلى رابط تحميل مباشر
 function convertDriveToDirectDownload(url) {
     if (!url) return "";
     const fileIdMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
     if (fileIdMatch && fileIdMatch[1]) {
         return `https://drive.google.com/uc?export=download&id=${fileIdMatch[1]}`;
+    }
+    return url;
+}
+
+// استخراج صورة الفيديو المصغرة تلقائياً من أي رابط يوتيوب
+function getYouTubeThumbnail(url) {
+    if (!url) return "";
+    const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+    const match = url.match(regExp);
+    if (match && match[1]) {
+        return `https://img.youtube.com/vi/${match[1]}/hqdefault.jpg`;
+    }
+    return "";
+}
+
+// تحويل رابط صورة مرفوعة على Google Drive إلى رابط صورة مباشر للعرض
+function normalizeImageUrl(url) {
+    if (!url) return "";
+    const driveMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+    if (driveMatch && driveMatch[1]) {
+        return `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
     }
     return url;
 }
@@ -183,7 +203,7 @@ function renderAdminDashboard() {
     });
 }
 
-// إضافة درس جديد إلى قاعدة البيانات السحابية
+// إضافة درس أو كتاب جديد إلى قاعدة البيانات السحابية
 document.getElementById("add-lesson-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const submitBtn = e.target.querySelector("button[type='submit']");
@@ -195,19 +215,25 @@ document.getElementById("add-lesson-form").addEventListener("submit", async (e) 
         const title = document.getElementById("lesson-title").value.trim();
         const videoUrl = document.getElementById("video-url").value.trim();
         const rawDriveUrl = document.getElementById("drive-url").value.trim();
+        const coverInput = document.getElementById("cover-url");
+        const rawCoverUrl = coverInput ? coverInput.value.trim() : "";
+
         const directDriveUrl = convertDriveToDirectDownload(rawDriveUrl);
+        // الأولوية لصورة الغلاف اليدوية، وإن لم توجد تُسحب صورة اليوتيوب تلقائياً
+        const finalCoverUrl = normalizeImageUrl(rawCoverUrl) || getYouTubeThumbnail(videoUrl);
 
         await addDoc(collection(db, "lessons"), {
             subject: subject,
             title: title,
             videoUrl: videoUrl,
             driveUrl: directDriveUrl,
+            coverUrl: finalCoverUrl,
             completed: false,
             createdAt: Date.now()
         });
 
         e.target.reset();
-        alert("تم نشر الدرس على السحابة بنجاح وسيظهر لميرفت فوراً! 🪻");
+        alert("تم نشر المحتوى على السحابة بنجاح وسيظهر لميرفت فوراً! 🪻");
     } catch (error) {
         console.error("Error adding lesson:", error);
         alert("حدث خطأ أثناء الإضافة، تأكدي من الاتصال بالإنترنت.");
@@ -349,6 +375,12 @@ function renderSubjectLessons() {
         const card = document.createElement("div");
         card.className = `lesson-card ${lesson.completed ? "completed" : ""}`;
 
+        // عرض صورة الغلاف إن وجدت (سواء مخصصة أو مسحوبة من يوتيوب)
+        const coverSrc = lesson.coverUrl || getYouTubeThumbnail(lesson.videoUrl);
+        const coverHtml = coverSrc 
+            ? `<img src="${coverSrc}" alt="${lesson.title}" class="lesson-cover" onerror="this.style.display='none'">` 
+            : "";
+
         let linksHtml = `<div class="links-row">`;
         if (lesson.videoUrl) {
             linksHtml += `
@@ -368,6 +400,7 @@ function renderSubjectLessons() {
 
         card.innerHTML = `
             <div>
+                ${coverHtml}
                 <h4>${lesson.title}</h4>
             </div>
             <div class="lesson-actions">
